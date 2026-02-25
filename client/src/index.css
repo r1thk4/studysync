@@ -1,0 +1,286 @@
+@import url('https://fonts.googleapis.com/css2?family=Lilita+One&family=Oxygen:wght@300;400;700&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    /* StudySync Color System - Light Theme */
+    --midnight: 263 25% 19%;
+    --hunter: 135 23% 33%;
+    --periwinkle: 227 100% 90%;
+    --sage: 65 30% 67%;
+    
+    --background: 240 20% 98%;
+    --foreground: 263 25% 19%;
+
+    --card: 0 0% 100%;
+    --card-foreground: 263 25% 19%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 263 25% 19%;
+
+    --primary: 135 23% 33%;
+    --primary-foreground: 0 0% 100%;
+
+    --secondary: 227 100% 90%;
+    --secondary-foreground: 263 25% 19%;
+
+    --muted: 240 10% 94%;
+    --muted-foreground: 263 15% 45%;
+
+    --accent: 65 30% 67%;
+    --accent-foreground: 263 25% 19%;
+
+    --destructive: 0 84.2% 60.2%;
+    --destructive-foreground: 210 40% 98%;
+
+    --border: 240 10% 90%;
+    --input: 240 10% 90%;
+    --ring: 135 23% 33%;
+
+    --radius: 1rem;
+
+    /* Sidebar */
+    --sidebar-background: 263 25% 19%;
+    --sidebar-foreground: 227 100% 90%;
+    --sidebar-primary: 135 23% 33%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 263 20% 25%;
+    --sidebar-accent-foreground: 227 100% 90%;
+    --sidebar-border: 263 20% 25%;
+    --sidebar-ring: 135 23% 33%;
+
+    /* Custom gradients */
+    --gradient-hunter: linear-gradient(135deg, hsl(135 23% 33%), hsl(135 30% 40%));
+    --gradient-periwinkle: linear-gradient(135deg, hsl(227 100% 90%), hsl(227 80% 85%));
+    --gradient-sage: linear-gradient(135deg, hsl(65 30% 67%), hsl(65 35% 75%));
+    --gradient-midnight: linear-gradient(135deg, hsl(263 25% 19%), hsl(263 25% 25%));
+    --gradient-flame: linear-gradient(180deg, #ff6b35 0%, #f7931e 50%, #ffd700 100%);
+
+    /* Shadows */
+    --shadow-sm: 0 2px 8px -2px hsl(263 25% 19% / 0.08);
+    --shadow-md: 0 8px 24px -8px hsl(263 25% 19% / 0.12);
+    --shadow-lg: 0 16px 48px -12px hsl(263 25% 19% / 0.18);
+    --shadow-glow-hunter: 0 0 20px hsl(135 23% 33% / 0.3);
+    --shadow-glow-periwinkle: 0 0 20px hsl(227 100% 90% / 0.4);
+    
+  }
+
+  .dark {
+    /* StudySync Color System - Dark Theme */
+    --background: 263 25% 12%;
+    --foreground: 227 100% 90%;
+
+    --card: 263 25% 16%;
+    --card-foreground: 227 100% 90%;
+
+    --popover: 263 25% 16%;
+    --popover-foreground: 227 100% 90%;
+
+    --primary: 135 23% 33%;
+    --primary-foreground: 0 0% 100%;
+
+    --secondary: 263 20% 22%;
+    --secondary-foreground: 227 100% 90%;
+
+    --muted: 263 20% 20%;
+    --muted-foreground: 227 40% 70%;
+
+    --accent: 65 30% 67%;
+    --accent-foreground: 263 25% 12%;
+
+    --destructive: 0 62.8% 50%;
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 263 20% 22%;
+    --input: 263 20% 22%;
+    --ring: 135 23% 33%;
+
+    /* Sidebar dark */
+    --sidebar-background: 263 25% 10%;
+    --sidebar-foreground: 227 100% 90%;
+    --sidebar-primary: 135 23% 33%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 263 20% 18%;
+    --sidebar-accent-foreground: 227 100% 90%;
+    --sidebar-border: 263 20% 18%;
+    --sidebar-ring: 135 23% 33%;
+
+    /* Dark shadows */
+    --shadow-sm: 0 2px 8px -2px hsl(0 0% 0% / 0.3);
+    --shadow-md: 0 8px 24px -8px hsl(0 0% 0% / 0.4);
+    --shadow-lg: 0 16px 48px -12px hsl(0 0% 0% / 0.5);
+    --shadow-glow-hunter: 0 0 30px hsl(135 23% 33% / 0.4);
+    --shadow-glow-periwinkle: 0 0 30px hsl(227 100% 90% / 0.2);
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-family: 'Oxygen', sans-serif;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: 'Lilita One', cursive;
+    letter-spacing: 0.02em;
+  }
+}
+
+@layer components {
+  .card-glass {
+    @apply bg-card/80 backdrop-blur-xl border border-border/50 rounded-2xl;
+    box-shadow: var(--shadow-md);
+  }
+
+  .card-glass-hover {
+    @apply card-glass transition-all duration-300;
+  }
+
+  .card-glass-hover:hover {
+    box-shadow: var(--shadow-lg);
+    transform: translateY(-2px);
+  }
+
+  .btn-primary {
+    @apply bg-primary text-primary-foreground font-medium rounded-xl px-5 py-2.5 transition-all duration-200;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .btn-primary:hover {
+    box-shadow: var(--shadow-glow-hunter);
+    transform: translateY(-1px);
+  }
+
+  .glow-hunter {
+    box-shadow: var(--shadow-glow-hunter);
+  }
+
+  .glow-periwinkle {
+    box-shadow: var(--shadow-glow-periwinkle);
+  }
+
+  .gradient-text {
+    @apply bg-clip-text text-transparent;
+    background-image: var(--gradient-hunter);
+  }
+
+  .nav-link {
+    @apply flex items-center gap-3 px-4 py-3 rounded-xl text-sidebar-foreground/70 transition-all duration-200;
+  }
+
+  .nav-link:hover {
+    @apply bg-sidebar-accent text-sidebar-foreground;
+  }
+
+  .nav-link.active {
+    @apply bg-primary text-primary-foreground;
+    box-shadow: var(--shadow-glow-hunter);
+  }
+
+  .widget-title {
+    @apply text-lg font-bold tracking-wide;
+    font-family: 'Lilita One', cursive;
+  }
+
+  .streak-flame {
+    background: var(--gradient-flame);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 0 8px rgba(255, 107, 53, 0.5));
+  }
+
+  .heatmap-cell {
+    @apply rounded-md transition-all duration-200;
+  }
+
+  .heatmap-cell:hover {
+    transform: scale(1.15);
+  }
+
+}
+
+@layer utilities {
+  .animate-pulse-slow {
+    animation: pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+  }
+
+  .animate-bounce-subtle {
+    animation: bounce-subtle 2s ease-in-out infinite;
+  }
+
+  @keyframes bounce-subtle {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-4px); }
+  }
+
+  @keyframes flame-flicker {
+    0%, 100% { transform: scaleY(1) scaleX(1); }
+    25% { transform: scaleY(1.05) scaleX(0.98); }
+    50% { transform: scaleY(0.95) scaleX(1.02); }
+    75% { transform: scaleY(1.03) scaleX(0.97); }
+  }
+
+  .animate-flame {
+    animation: flame-flicker 0.8s ease-in-out infinite;
+  }
+}
+
+
+.react-calendar-heatmap rect {
+
+  transition: all 0.2s ease-in-out;
+}
+
+/* Hover effect for individual cells */
+.react-calendar-heatmap rect:hover {
+  stroke: hsl(var(--foreground));
+  stroke-width: 1px;
+  opacity: 0.8;
+}
+
+/* Empty cells (The Muted Color) */
+.react-calendar-heatmap .color-empty {
+  fill: hsl(var(--muted)) !important; /* !important forces override of default styles */
+  opacity: 0.4; /* Optional: Makes it even more subtle */
+}
+
+/* Activity Levels */
+.react-calendar-heatmap .color-scale-1 {
+  fill: hsl(var(--primary)) !important;
+  opacity: 0.25;
+}
+
+.react-calendar-heatmap .color-scale-2 {
+  fill: hsl(var(--primary)) !important;
+  opacity: 0.5;
+}
+
+.react-calendar-heatmap .color-scale-3 {
+  fill: hsl(var(--primary)) !important;
+  opacity: 0.75;
+}
+
+.react-calendar-heatmap .color-scale-4 {
+  fill: hsl(var(--primary)) !important;
+  opacity: 1;
+}
+
+/* Fix text sizes */
+.react-calendar-heatmap text {
+  font-size: 8px !important;
+  fill: hsl(var(--muted-foreground));
+}
+
+.react-calendar-heatmap .react-calendar-heatmap-month-label  .react-calendar-heatmap-week-label {
+  font-size: 6px !important; /* Default is usually around 10-12px */
+  fill: hsl(var(--muted-foreground)) !important;
+  font-family: 'Oxygen', sans-serif; /* Optional: Ensure it matches your app font */
+}
