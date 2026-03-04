@@ -1,43 +1,66 @@
 const Room = require('../models/Room');
 const crypto = require('crypto');
+const bcrypt = require("bcrypt");
+
+const generateUniqueCode = async () => {
+  let code;
+  let exists;
+
+  do {
+    code = crypto.randomBytes(3).toString("hex");
+    exists = await Room.findOne({ joinCode: code });
+  } while (exists);
+
+  return code;
+};
 
 const createRoom = async (req, res) => {
-    const { name, topic, type } = req.body;
+    const { name, topic, type, password } = req.body;
 
     if (!name || !type) {
         return res.status(400).json({ message: "Missing required fields" });
     }
 
-    const newRoom = await Room.create({
+    const newRoom = {
         name,
         topic: topic || "",
         createdBy: req.user._id,
         type: type,
         admin: [req.user._id],
-        members: [req.user._id]
-    });
-    if(tyoe === 'public') {
-        newRoom.token = crypto.randomBytes(3).toString("hex");
-    }
-    
-    if (type === 'private') {
-        newRoom.inviteToken = crypto.randomUUID();
+        members: [
+            {
+                user: req.user._id,
+                role: "admin",
+            }
+        ]
+    };
+
+    if(type !== "personal") {
+        newRoom.joinCode = await generateUniqueCode();
     }
 
-    await newRoom.save();
+    if(type === "private") {
+        if(!password) {
+            return res.status(400).json({ message: "Password required"})
+        }
+
+        newRoom.roomPassword = await bcrypt.hash(password, 10)
+    }
+
+    const room = await Room.create(newRoom);
+
+    const joinLink = room.joinCode ? `${process.env.FRONTEND_URL}/join/${room.joinCode}` : null
 
     return res.status(201).json({
-        room: newRoom,
-        inviteLink: type === 'private'
-            ? `${process.env.FRONTEND_URL}/join/${newRoom._id}?invite=${newRoom.inviteToken}`
-            : null,
-        token : newRoom.token || null    
+        room: room,
+        joinCode: room.joinCode || null ,
+        joinLink
     });
 };
 
 const getAllRoom = async (req, res) => {
     try {
-        const rooms = await Room.find();
+        const rooms = await Room.find().select("-roomPassword");
         return res.status(200).json(rooms);
     } catch (error) {
         return res.status(500).json({ message: error.message });
@@ -45,11 +68,16 @@ const getAllRoom = async (req, res) => {
 };
 
 const getRoomById = async (req, res) => {
+    const userId = req.user._id;
     try {
-        const room = await Room.findById(req.params.id);
+        const room = await Room.findById(req.params.id).select("-roomPassword");
         if (!room)
             return res.status(404).json({ message: "Room not found" });
-
+        if(room.type === "personal") {
+            if(room.createdBy.toString() !== userId.toString()) {
+                return res.status(403).json({ message: "Access denied" });
+            }
+        }
         return res.status(200).json(room);
     } catch (error) {
         return res.status(500).json({ message: error.message });
@@ -57,68 +85,71 @@ const getRoomById = async (req, res) => {
 };
 
 const joinRoom = async (req, res) => {
-    const roomId = req.params.id;
-    const userId = req.user._id;
-    const invite = req.query.invite;
+  const { roomId, password } = req.body; 
+  const code = req.body.code || req.params.code;
+  const userId = req.user._id;
 
-    try {
-        const room = await Room.findById(roomId);
-        if (!room)
-            return res.status(404).json({ message: "Room not found" });
-
-        const alreadyMember = room.members.some(
-            id => id.toString() === userId.toString()
-        );
-
-        if (alreadyMember)
-            return res.status(400).json({ message: "User already present in the room" });
-
-        if (room.type === 'public') {
-            room.members.push(userId);
-            await room.save();
-            return res.status(200).json({ message: "Joined public room", room });
-        }
-
-        if (room.type === 'private') {
-            if(!invite || invite !== room.inviteToken) 
-                return res.status(403).json({ message: "Invalid or missing invite token" });
-            room.members.push(userId);
-            await room.save();
-            return res.status(200).json({ message: "Joined private room", room });
-        }
-            
-        if(room.type === 'personal') {
-            if(userId.toString() !== room.createdBy.toString()) {
-                return res.status(403).json({ message: "This is a personal room. Accessible only by the creator"});
-            }
-            return res.status(200).json({ message: "Loaded personal room", room });
-        }
-    } catch (error) {
-        return res.status(500).json({ message: error.message });
+  try {
+    let room;
+    
+    if(roomId)
+        room = await Room.findById(roomId);
+    else if(code) {
+        room = await Room.findOne({ joinCode: code});
+    } else {
+        return res.status(400).json({message: "Room identifier required" });
     }
-};
 
-const joinByToken = async (req, res) => {
-    const { token } = req.body;
-    const userId = req.user._id;
-
-    try {
-        const room = await Room.findOne({ token });
-        if (!room) return res.status(404).json({ message: "Invalid token" });
-
-        if (room.type !== "public")
-            return res.status(400).json({ message: "Only public rooms support token join" });
-
-        const alreadyMember = room.members.some(id => id.toString() === userId.toString());
-        if (alreadyMember) return res.status(400).json({ message: "Already a member" });
-
-        room.members.push(userId);
-        await room.save();
-
-        return res.status(200).json({ message: "Joined via token", room });
-    } catch (error) {
-        return res.status(500).json({ message: error.message });
+    if (!room) {
+      return res.status(404).json({ message: "Room not found" });
     }
+
+    if (room.type === "personal") {
+      return res.status(403).json({
+        message: "Cannot join a personal room",
+      });
+    }
+
+    const alreadyMember = room.members.some(
+      m => m.user.toString() === userId.toString()
+    );
+
+    if (alreadyMember) {
+      return res.status(400).json({
+        message: "Already a member",
+      });
+    }
+
+    if(room.type === "private") {
+        if(!password) {
+            return res.status(400).json({message: "Password required" });
+        }
+
+        const valid = await bcrypt.compare(password, room.roomPassword);
+
+        if(!valid) {
+            return res.status(403).json({ message: "Incorrect password" });
+        }
+    }
+
+    room.members.push({
+      user: userId,
+      role: "member",
+    });
+
+    await room.save();
+
+    const roomData = room.toObject();
+    delete roomData.roomPassword;
+
+    return res.status(200).json({
+      message: "Joined successfully",
+      room: roomData,
+    });
+
+  } catch (error) {
+    return res.status(500).json({ message: error.message });
+  }
 };
 
 const changeAdmin = async (req, res) => {
@@ -140,7 +171,7 @@ const changeAdmin = async (req, res) => {
             return res.status(403).json({ message: "Only admins can add admins" });
 
         const isMember = room.members.some(
-            id => id.toString() === newAdminId.toString()
+            m => m.user.toString() === newAdminId.toString()
         );
         if (!isMember)
             return res.status(400).json({ message: "User must be a member" });
@@ -173,7 +204,7 @@ const leaveRoom = async (req, res) => {
             return res.status(404).json({ message: "Room not found" });
 
         room.members = room.members.filter(
-            id => id.toString() !== userId.toString()
+            m => m.user.toString() !== userId.toString()
         );
 
         if (room.members.length === 0) {
@@ -192,7 +223,7 @@ const leaveRoom = async (req, res) => {
 
             if (room.admin.length === 0) {
                 transferred = true;
-                newAdminId = room.members[0]; 
+                newAdminId = room.members[0].user; 
                 room.admin.push(newAdminId);
             }
         }
@@ -212,7 +243,7 @@ const kickMember = async (req, res) => {
     try {
         const userId = req.user._id;
         const roomId = req.params.id;
-        const memberId = req.body;
+        const { memberId } = req.body;
 
         const room = await Room.findById(roomId);
         if(!room) return res.status(400).json({ message: "Error, cannot find the room. "});
@@ -221,7 +252,11 @@ const kickMember = async (req, res) => {
 
         if(!wasAdmin) return res.status(400).json({ message: "This activity is not authorized for this role. "});
 
-        room.members = room.members.filter(member => member.toString() !== memberId.toString());
+        if(memberId.toString() === userId.toString()) {
+            return res.status(400).json({ message: "Admin cannot kick themselves "})
+        }
+
+        room.members = room.members.filter(member => member.user.toString() !== memberId.toString());
         room.admin = room.admin.filter(id => id.toString() !== memberId.toString());
 
         await room.save();
@@ -238,7 +273,6 @@ module.exports = {
     getAllRoom,
     getRoomById,
     joinRoom,
-    joinByToken,
     changeAdmin,
     leaveRoom,
     kickMember

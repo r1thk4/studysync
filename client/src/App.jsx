@@ -8,6 +8,7 @@ import Rooms from './pages/user/Rooms';
 import History from './pages/user/History';
 import Profile from './pages/user/Profile';
 import Friends from './pages/user/Friends';
+import CreateRoom from './pages/user/CreateRoom';
 
 function App() {
   return (
@@ -21,6 +22,7 @@ function App() {
         <Route path="/history" element={<History/>} />
         <Route path="/profile" element={<Profile/>} />
         <Route path="/friends" element={<Friends/>} />
+        <Route path="/create-room" element={<CreateRoom/>} />
       </Routes>
     </Router>
   )

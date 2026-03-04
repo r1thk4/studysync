@@ -45,15 +45,15 @@ const roomSchema = mongoose.Schema(
         },
       },
     ],
-    inviteToken: {
-      type: String,
-      default: null,
-    },
-    token: {
+    joinCode: {
       type: String,
       unique: true,
-      required: false,
       sparse: true,
+      index: true,
+    },
+    roomPassword: {
+      type: String,
+      default: null
     },
     activeUsers: [
       {
