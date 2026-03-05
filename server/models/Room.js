@@ -21,30 +21,6 @@ const roomSchema = mongoose.Schema(
       default: "public",
       required: true,
     },
-    admin: [
-      {
-        type: mongoose.Schema.Types.ObjectId,
-        ref: "User",
-        required: true,
-      },
-    ],
-    members: [
-      {
-        user: {
-          type: mongoose.Schema.Types.ObjectId,
-          ref: "User",
-        },
-        joinedAt: {
-          type: Date,
-          default: Date.now,
-        },
-        role: {
-          type: String,
-          enum: ["member", "admin"],
-          default: "member",
-        },
-      },
-    ],
     joinCode: {
       type: String,
       unique: true,
