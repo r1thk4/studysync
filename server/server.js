@@ -1,22 +1,40 @@
 const express = require('express');
-const dotenv = require('dotenv').config();
+const http = require('http');
+const socketIo = require('socket.io');
 const cors = require('cors');
-const connectDB = require('./config/db.js');
+const mongoose = require('mongoose');
+require('dotenv').config();
 
-const port = 5002;
+const { setupRoomEvents } = require('./socket/roomEvents');
 
-connectDB();
 const app = express();
-app.use(express.json());
-app.use(express.urlencoded({extended: false}));
-app.use(cors());
-
-app.get('/', (req, res) => {
-  res.send('API is running on Port 5002!');
+const server = http.createServer(app);
+const io = socketIo(server, {
+  cors: {
+    origin: process.env.FRONTEND_URL || 'http://localhost:3000',
+    methods: ['GET', 'POST']
+  }
 });
 
-app.use('/api/user', require('./routes/authRoutes'));
+// Middleware
+app.use(cors());
+app.use(express.json());
 
-app.listen(port, '0.0.0.0', () => {
-  console.log(`Server started on port ${port}`);
+// Database Connection
+mongoose.connect(process.env.MONGO_URI)
+  .then(() => console.log('MongoDB connected'))
+  .catch(err => console.log('MongoDB error:', err));
+
+// Routes
+app.use('/api/user', require('./routes/authRoutes'));
+app.use('/api/rooms', require('./routes/roomRoutes'));
+app.use('/api/messages', require('./routes/messageRoutes'));
+
+// Setup Socket.IO Events
+setupRoomEvents(io);
+
+// Start Server
+const PORT = process.env.PORT || 5000;
+server.listen(PORT, () => {
+  console.log(`Server running on port ${PORT}`);
 });

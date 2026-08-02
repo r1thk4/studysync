@@ -74,18 +74,24 @@ const getRoomById = async (req, res) => {
   try {
     const room = await Room.findById(req.params.id).select("-roomPassword");
     if (!room) return res.status(404).json({ message: "Room not found" });
+    
     if (room.type === "personal") {
       if (room.createdBy.toString() !== userId.toString()) {
         return res.status(403).json({ message: "Access denied" });
       }
     }
-    const members = await RoomMember.find({ roomId: room._id }).populate(
-      "userId",
-      "name email",
-    );
+
+    // Populate full user data
+    const members = await RoomMember.find({ roomId: room._id })
+      .populate('userId', 'username Fname Lname email');
+
     return res.status(200).json({
       room,
-      members,
+      members: members.map(m => ({
+        userId: m.userId,
+        role: m.role,
+        joinedAt: m.joinedAt
+      }))
     });
   } catch (error) {
     return res.status(500).json({ message: error.message });
@@ -93,8 +99,8 @@ const getRoomById = async (req, res) => {
 };
 
 const joinRoom = async (req, res) => {
-  const { roomId, password } = req.body;
-  const code = req.body.code || req.params.code;
+  const { roomId, password, joinCode } = req.body || {};
+  const code = joinCode || req.params.code;
   const userId = req.user._id;
 
   try {
@@ -331,7 +337,7 @@ const kickMember = async (req, res) => {
         });
       }
     }
-    
+
     await RoomMember.deleteOne({
       roomId,
       userId: memberId,

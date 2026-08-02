@@ -30,6 +30,8 @@
     --muted: 240 10% 94%;
     --muted-foreground: 263 15% 45%;
 
+    --muted-background: 0 0% 100% / 0.6;
+
     --accent: 65 30% 67%;
     --accent-foreground: 263 25% 19%;
 
@@ -87,6 +89,8 @@
 
     --muted: 263 20% 20%;
     --muted-foreground: 227 40% 70%;
+
+    --muted-background: 0 0% 0% / 0.6;
 
     --accent: 65 30% 67%;
     --accent-foreground: 263 25% 12%;

@@ -31,11 +31,6 @@ const roomSchema = mongoose.Schema(
       type: String,
       default: null
     },
-    activeUsers: [
-      {
-        type: String, // handled by socket.io, usually socket.id
-      },
-    ],
   },
   {
     timestamps: true,
@@ -43,4 +38,3 @@ const roomSchema = mongoose.Schema(
 );
 
 module.exports = mongoose.model("Room", roomSchema);
-x;
