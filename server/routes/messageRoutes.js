@@ -8,13 +8,17 @@ router.get('/:roomId', protectRoute, async (req, res) => {
   try {
     const { roomId } = req.params;
     const messages = await Message.find({ roomId })
-      .populate('userId', 'username Fname Lname')
       .sort({ createdAt: 1 })
-      .limit(50);
+      .exec();
 
-    return res.status(200).json(messages);
+    return res.status(200).json({ success: true, messages: messages, count: messages.length });
   } catch (error) {
-    return res.status(500).json({ message: error.message });
+    console.error("Error fetching messages:", error);
+    res.status(500).json({
+      success: false,
+      message: "Error fetching9 messages",
+      error: error.message
+    });
   }
 });
 

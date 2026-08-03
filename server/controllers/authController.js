@@ -29,7 +29,7 @@ const registerUser = async (req, res) => {
         });
 
         if(user) {
-            return res.status(200).json({ _id: user.id, Fname:user.Fname, Lname:user.Lname, username:user.username, email:user.email, token:generateToken(user._id)});
+            return res.status(200).json({ _id: user._id, Fname:user.Fname, Lname:user.Lname, username:user.username, email:user.email, token:generateToken(user._id)});
         } else {
             return res.status(400).json({message: 'Invalid user data'});
         }
@@ -53,7 +53,7 @@ const loginUser = async (req, res) => {
             ]
         });
         if(user && (await bcrypt.compare(password, user.password))) {
-            res.json({ _id:user.id, Fname: user.Fname, username:user.username, email:user.email, token:generateToken(user._id)});
+            res.json({ _id:user._id, Fname: user.Fname, username:user.username, email:user.email, token:generateToken(user._id)});
         } else {
             res.status(400).json({message: 'Invalid credentials'});
         }

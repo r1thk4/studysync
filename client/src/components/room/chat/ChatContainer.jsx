@@ -8,7 +8,9 @@ const ChatContainer = ({
   isOpen = false,
   onClose,
   participants = [],
-  currentUserId = "user-1",
+  currentUserId,
+  roomId,
+  socket,
 }) => {
   const [activeView, setActiveView] = useState("chat");
 
@@ -19,6 +21,8 @@ const ChatContainer = ({
         <ChatPanel
           participants={participants}
           currentUserId={currentUserId}
+          roomId={roomId}
+          socket={socket}
           onParticipantsClick={() => setActiveView("participants")}
           onSettingsClick={() => setActiveView("settings")}
           onClosePanel={onClose}

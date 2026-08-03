@@ -91,54 +91,6 @@ const Room = () => {
   if (loading) return <div> Loading room...</div>;
   if (!room) return <div>Room not found</div>;
 
-  /* const mockRoom = {
-    id: "123",
-    name: "DSA Grind",
-    topic: "Dynamic Programming",
-    type: "public",
-  };
-
-  const participants = [
-    { id: 1, name: "Alex Johnson", initials: "AJ", status: "speaking" },
-    { id: 2, name: "Sam Rivera", initials: "SR", status: "muted" },
-    { id: 3, name: "Maya Patel", initials: "MP", status: "away" },
-    { id: 4, name: "Jordan T.", initials: "JT", status: "muted" },
-    { id: 5, name: "Casey W.", initials: "CW", status: "speaking" },
-  ];
-
-  const groupGoals = [
-    {
-      title: "Complete 5 DP problems",
-      description: "As a group",
-      progress: 60,
-    },
-  ];
-
-  const personalGoals = [
-    {
-      title: "Understand LCS",
-      description: "My personal goal",
-    },
-  ];
-
-  const rules = [
-    {
-      title: "No phones during session",
-      description: "Keep focused on the study material",
-      icon: "📱",
-    },
-    {
-      title: "Speak when needed",
-      description: "Mute when not speaking",
-      icon: "🎤",
-    },
-    {
-      title: "Questions welcome",
-      description: "Ask in chat or voice anytime",
-      icon: "❓",
-    },
-  ]; */
-
   return (
     <div className="h-screen flex flex-col overflow-hidden">
       <RoomTopBar room_name={room.name} room_topic={room.topic} />
@@ -162,46 +114,6 @@ const Room = () => {
         )}
       </div>
 
-      {/* {openPanel === "goals" && (
-          <RoomSidePanel
-            isOpen={true}
-            onClose={() => setOpenPanel(null)}
-            title="Goals"
-          >
-            <GoalsPanel
-              groupGoals={groupGoals}
-              personalGoals={personalGoals}
-              onAddGoal={() => console.log("Add goal")}
-            />
-          </RoomSidePanel>
-        )}
-
-        {openPanel === "rules" && (
-          <RoomSidePanel
-            isOpen={true}
-            onClose={() => setOpenPanel(null)}
-            title="Session Rules"
-          >
-            <RulesPanel
-              rules={rules}
-              isAdmin={false}
-              onEditRules={() => console.log("Edit rules")}
-            />
-          </RoomSidePanel>
-        )}
-
-        {openPanel === "participants" && (
-          <RoomSidePanel
-            isOpen={true}
-            onClose={() => setOpenPanel(null)}
-            title="Participants"
-          >
-            <ParticipantsPanel participants={participants} />
-          </RoomSidePanel>
-        )}
-      </div>
- */}
-      {/* Bottom Controls */}
       <RoomControls
         onChatToggle={() => setOpenPanel(openPanel === "chat" ? null : "chat")}
         onTimerToggle={() => console.log("Timer")}

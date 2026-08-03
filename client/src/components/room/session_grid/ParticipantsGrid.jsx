@@ -41,12 +41,6 @@ const ParticipantsGrid = ({ participants = [], onShowParticipants }) => {
       4: "grid-cols-4",
     }[config.cols] || "grid-cols-3";
 
-  console.log("PARTICIPANTS IN GRID:", participants);
-  console.log(
-    "PARTICIPANT IDS:",
-    participants.map((p) => p.id),
-  );
-
   return (
     <div className="w-full h-full flex flex-col bg-background">
       {/* Desktop layout */}

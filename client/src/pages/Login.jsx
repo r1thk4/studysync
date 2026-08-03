@@ -17,6 +17,8 @@ const Login = () => {
 
             if(response.ok) {
                 localStorage.setItem("token", data.token);
+                 localStorage.setItem("userId", data._id);   
+                localStorage.setItem("username", data.username);
                 navigate('/dashboard');
             } else {
                 const errmsg = document.getElementById('error');

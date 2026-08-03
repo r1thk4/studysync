@@ -1,12 +1,13 @@
 import { useState } from "react";
 import { Send } from "lucide-react";
 
-const MessageComposer = ({ placeholder, onSend, conversationLabel }) => {
+const MessageComposer = ({ placeholder, onSend, conversationLabel, conversationMode }) => {
   const [message, setMessage] = useState("");
 
   const handleSend = () => {
+    console.log("Sending")
     if (message.trim()) {
-      onSend(message);
+      onSend(message, conversationMode);
       setMessage("");
     }
   };

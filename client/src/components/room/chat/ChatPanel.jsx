@@ -5,7 +5,7 @@ import MessageComposer from "./MessageComposer";
 
 const ChatPanel = ({
   participants = [],
-  currentUserId = "user-1",
+  currentUserId,
   roomId,
   socket,
   onParticipantsClick,
@@ -16,19 +16,79 @@ const ChatPanel = ({
   const [directMessageRecipient, setDirectMessageRecipient] = useState(null);
   const [isDMListOpen, setIsDMListOpen] = useState(true);
   const [messages, setMessages] = useState([]);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    if(!socket) return;
+    const fetchMessages = async () => {
+      try {
+        const token  = localStorage.getItem('token');
+        const backendUrl = import.meta.env.REACT_APP_BACKEND_URL || "http://localhost:5002";
+
+        const response = await fetch(
+          `${backendUrl}/api/messages/${roomId}`,
+          {
+            method: 'GET',
+            headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json'}
+          }
+        );
+
+        if (!response.ok) {
+          console.error("Response not ok. Status:", response.status);
+          const errorData = await response.json();
+          console.error("Error data:", errorData);
+          setLoading(false);
+          return;
+        }
+
+        const data = await response.json();
+
+        if(data.messages && Array.isArray(data.messages)) {
+          const formattedMessages = data.messages.map(msg => ({
+            id: msg._id,
+            sender: { id: msg.userId, name: msg.userName },
+            content: msg.content,
+            mode: msg.mode,
+            timestamp: new Date(msg.createdAt)
+          }));
+
+          setMessages(formattedMessages);
+        } else {
+          console.warn("No messages in response");
+          setMessages([]);
+        }
+        setLoading(false);
+      } catch (err) {
+        console.error("Error fetching message history: ", err);
+        setLoading(false);
+      }
+    }
+
+    if(roomId) {
+      fetchMessages();
+    }
+  }, [roomId]);
+
+  useEffect(() => {
+    if(!socket) {
+      console.error("Socket not available");
+      return;
+    };
 
     socket.on('new-message', (data) => {
-      setMessages(prev => [...prev, {
-        id: prev.length + 1,
-        sender: { id: data.userId, name: data.userName },
-        content: data.content,
-        mode: data.mode,
-        timestamp: new Date(data.timestamp)
-      }]);
+
+      const newMessage = {
+      id: data._id || Date.now(),
+      sender: { id: data.userId, name: data.userName },
+      content: data.content,
+      mode: data.mode,
+      timestamp: new Date(data.timestamp)
+    };
+    
+    setMessages(prev => {
+      const updated = [...prev, newMessage];
+      return updated;
     });
+  });
 
     return () => socket.off('new-message');
   }, [socket]);
@@ -43,15 +103,23 @@ const ChatPanel = ({
     scrollToBottom();
   }, [messages]);
 
-  const handleSendMessage = (content) => {
-    if (!socket) return;
+  const handleSendMessage = (content, mode) => {
+    if (!socket) {
+      console.error("Socket not connected");
+      return;
+    };
+
+    if(!roomId) {
+      console.error("Room ID is missing");
+      return;
+    }
 
     socket.emit('send-message', {
       roomId,
       userId: currentUserId,
       userName: localStorage.getItem('username'),
       content,
-      mode: conversationMode
+      mode: mode || conversationMode
     });
   };
 
@@ -185,6 +253,7 @@ const ChatPanel = ({
           placeholder={getPlaceholder()}
           onSend={handleSendMessage}
           conversationLabel={conversationMode.charAt(0).toUpperCase() + conversationMode.slice(1)}
+          conversationMode={conversationMode}
         />
       </div>
     </>

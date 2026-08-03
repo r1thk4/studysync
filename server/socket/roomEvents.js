@@ -1,14 +1,12 @@
-const RoomMember = require('../models/RoomMember');
-const Message = require('../models/Message');
+const RoomMember = require("../models/RoomMember");
+const Message = require("../models/Message");
 
 const activeRooms = {}; // Track active participants
 
 const setupRoomEvents = (io) => {
-  io.on('connection', (socket) => {
-    console.log('User connected:', socket.id);
-
+  io.on("connection", (socket) => {
     // User joins a room
-    socket.on('join-room', async (data) => {
+    socket.on("join-room", async (data) => {
       try {
         const { roomId, userId, userName } = data;
         socket.join(roomId);
@@ -18,87 +16,89 @@ const setupRoomEvents = (io) => {
         }
 
         // Add user to active participants
-        activeRooms[roomId].push({ 
-          userId, 
-          userName, 
-          socketId: socket.id 
-        });
-
-        // Broadcast to all users in room
-        io.to(roomId).emit('user-joined', {
+        activeRooms[roomId].push({
           userId,
           userName,
-          participants: activeRooms[roomId]
+          socketId: socket.id,
         });
 
-        console.log(`User ${userId} joined room ${roomId}`);
+        const userExists = activeRooms[roomId].some(p => p.userId === userId);
+
+        if(!userExists) {
+          activeRooms[roomId].push({
+            userId,
+            userName,
+            socketId: socket.id,
+          })
+        }
+
+        // Broadcast to all users in room
+        io.to(roomId).emit("user-joined", {
+          userId,
+          userName,
+          participants: activeRooms[roomId],
+        });
+
       } catch (error) {
-        console.error('Error in join-room:', error);
+        console.error("Error in join-room:", error);
       }
     });
 
     // Send message
-    socket.on('send-message', async (data) => {
+    socket.on("send-message", async (data) => {
       try {
-        const { roomId, userId, userName, content, mode } = data;
-        
+        const { roomId, userId, userName } = data;
+
         // Save to database
         const message = await Message.create({
-          roomId,
-          userId,
-          content,
-          mode,
-          createdAt: new Date()
+          content: data.content,
+          mode: data.mode,
+          roomId: roomId,
+          userId: userId,
+          userName: userName,
         });
 
-        // Broadcast to room
-        io.to(roomId).emit('new-message', {
-          userId,
-          userName,
-          content,
-          mode,
-          timestamp: new Date(),
-          messageId: message._id
+        io.to(roomId).emit("new-message", {
+          userId: message.userId,
+          userName: message.userName,
+          content: message.content,
+          mode: message.mode,
+          timestamp: message.createdAt,
         });
-
-        console.log(`Message sent in room ${roomId} by ${userId}`);
       } catch (error) {
-        console.error('Error in send-message:', error);
+        console.error("Error in send-message:", error);
       }
     });
 
     // User leaves room
-    socket.on('leave-room', async (data) => {
+    socket.on("leave-room", async (data) => {
       try {
         const { roomId, userId, userName } = data;
         socket.leave(roomId);
 
         if (activeRooms[roomId]) {
           activeRooms[roomId] = activeRooms[roomId].filter(
-            p => p.socketId !== socket.id
+            (p) => p.socketId !== socket.id,
           );
         }
 
-        io.to(roomId).emit('user-left', {
+        io.to(roomId).emit("user-left", {
           userId,
           userName,
-          participants: activeRooms[roomId] || []
+          participants: activeRooms[roomId] || [],
         });
 
-        console.log(`User ${userId} left room ${roomId}`);
       } catch (error) {
-        console.error('Error in leave-room:', error);
+        console.error("Error in leave-room:", error);
       }
     });
 
     // User disconnects
-    socket.on('disconnect', () => {
-      console.log('User disconnected:', socket.id);
-      
+    socket.on("disconnect", () => {
       // Clean up from all rooms
-      Object.keys(activeRooms).forEach(roomId => {
+      Object.keys(activeRooms).forEach((roomId) => {
         activeRooms[roomId] = activeRooms[roomId].filter(
-          p => p.socketId !== socket.id
+          (p) => p.socketId !== socket.id,
         );
       });
     });
