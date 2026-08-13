@@ -1,7 +1,11 @@
 import ParticipantTile from "./ParticipantTile";
 import MoreParticipantsTile from "./MoreParticipantsTile";
 
-const ParticipantsGrid = ({ participants = [], onShowParticipants }) => {
+const ParticipantsGrid = ({
+  participants = [],
+  onShowParticipants,
+  onParticipantsClick,
+}) => {
   const participantCount = participants.length;
 
   const getLayoutConfig = () => {
@@ -57,6 +61,9 @@ const ParticipantsGrid = ({ participants = [], onShowParticipants }) => {
                 <ParticipantTile
                   key={participant.id}
                   participant={participant}
+                  onClick={() =>
+                    onParticipantsClick && onParticipantsClick(participant)
+                  }
                 />
               ))}
             </div>
@@ -74,6 +81,9 @@ const ParticipantsGrid = ({ participants = [], onShowParticipants }) => {
                   <ParticipantTile
                     key={participant.id}
                     participant={participant}
+                    onClick={() =>
+                      onParticipantsClick && onParticipantsClick(participant)
+                    }
                   />
                 ))}
               </div>
@@ -87,6 +97,9 @@ const ParticipantsGrid = ({ participants = [], onShowParticipants }) => {
               <ParticipantTile
                 key={participant.id}
                 participant={participant}
+                onClick={() =>
+                  onParticipantsClick && onParticipantsClick(participant)
+                }
               />
             ))}
 
@@ -103,7 +116,13 @@ const ParticipantsGrid = ({ participants = [], onShowParticipants }) => {
       {/* Mobile layout */}
       <div className="lg:hidden grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 p-4 auto-rows-max">
         {participants.map((participant) => (
-          <ParticipantTile key={participant.id} participant={participant} />
+          <ParticipantTile
+            key={participant.id}
+            participant={participant}
+            onClick={() =>
+              onParticipantsClick && onParticipantsClick(participant)
+            }
+          />
         ))}
       </div>
     </div>

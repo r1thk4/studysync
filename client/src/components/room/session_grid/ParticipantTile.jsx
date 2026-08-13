@@ -1,6 +1,7 @@
-const ParticipantTile = ({ participant }) => {
+const ParticipantTile = ({ participant, onClick }) => {
   return (
-    <div className="flex flex-col items-center justify-center gap-3 p-3 lg:p-4 rounded-xl border border-border/50 bg-card/40 w-full h-full min-h-0 min-w-0">
+    <div onClick={onClick}
+    className="flex flex-col items-center justify-center gap-3 p-3 lg:p-4 rounded-xl border border-border/50 bg-card/40 w-full h-full min-h-0 min-w-0 cursor-pointer hover:bg-card/60 transition-colors">
       <div className="relative flex-shrink-0">
         {participant.status === "speaking" && (
           <div className="absolute -inset-1 rounded-full ring-2 ring-primary/80 animate-pulse" />

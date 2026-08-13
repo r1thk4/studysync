@@ -9,6 +9,7 @@ import ChatContainer from "../../components/room/chat/ChatContainer";
 import GoalsPanel from "../../components/room/goals/GoalsPanel";
 import RulesPanel from "../../components/room/rules/RulesPanel";
 import ParticipantsPanel from "../../components/room/participants/ParticipantPanel";
+
 const Room = () => {
   const { roomId } = useParams();
 
@@ -19,31 +20,10 @@ const Room = () => {
   const [participants, setParticipants] = useState([]);
   const [loading, setLoading] = useState(true);
   const [openPanel, setOpenPanel] = useState(null);
+  const [selectedParticipant, setSelectedParticipant] = useState(null);
   const currentUserId = localStorage.getItem("userId");
   const backendUrl =
     import.meta.env.REACT_APP_BACKEND_URL || "http://localhost:5002";
-
-  const normalizeMember = (member) => {
-    const user = member.userId;
-
-    const name =
-      [user?.Fname, user?.Lname].filter(Boolean).join(" ") ||
-      user?.username ||
-      "Unknown User";
-
-    return {
-      id: user?._id,
-      name,
-      initials: name
-        .split(" ")
-        .map((word) => word[0])
-        .join("")
-        .toUpperCase()
-        .slice(0, 2),
-      status: "active",
-      role: member.role,
-    };
-  };
 
   useEffect(() => {
     const fetchRoom = async () => {
@@ -54,7 +34,7 @@ const Room = () => {
         });
         const data = await response.json();
         setRoom(data.room);
-        setParticipants((data.members || []).map(normalizeMember));
+        setParticipants(data.members || []);
         setLoading(false);
       } catch (error) {
         console.error("Error fetching room:", error);
@@ -70,15 +50,14 @@ const Room = () => {
       socket.emit("join-room", {
         roomId,
         userId: currentUserId,
-        userName: localStorage.getItem("username"),
       });
 
       socket.on("user-joined", (data) => {
-        setParticipants(data.participants);
+        setParticipants(data.participants || []);
       });
 
       socket.on("user-left", (data) => {
-        setParticipants(data.participants);
+        setParticipants(data.participants || []);
       });
 
       return () => {
@@ -87,6 +66,11 @@ const Room = () => {
       };
     }
   }, [socket, room, roomId, currentUserId]);
+
+  const handleParticipantClick = (participant) => {
+    setSelectedParticipant(participant);
+    setOpenPanel("participants");
+  };
 
   if (loading) return <div> Loading room...</div>;
   if (!room) return <div>Room not found</div>;
@@ -98,7 +82,10 @@ const Room = () => {
       <div className="flex-1 min-h-0 flex">
         {/* Main Content */}
         <div className="flex-1 min-w-0">
-          <ParticipantsGrid participants={participants} />
+          <ParticipantsGrid
+            participants={participants}
+            onParticipantClick={handleParticipantClick}
+          />
         </div>
 
         {/* Side Panel - Conditional rendering */}
@@ -112,6 +99,68 @@ const Room = () => {
             socket={socket}
           />
         )}
+
+        {openPanel === "participants" && (
+          <RoomSidePanel
+            title="Participants"
+            onClose={() => {
+              setOpenPanel(null);
+              setSelectedParticipant(null);
+            }}
+          >
+            {selectedParticipant ? (
+              <div className="p-4">
+                <button
+                  onClick={() => setSelectedParticipant(null)}
+                  className="mb-4 text-sm text-blue-500 hover:underline"
+                >
+                  ← Back to all
+                </button>
+                <div className="flex flex-col items-center gap-4">
+                  <div
+                    className={`w-20 h-20 rounded-full flex items-center justify-center font-semibold text-lg text-white ${
+                      selectedParticipant.status === "speaking"
+                        ? "bg-green-500"
+                        : selectedParticipant.status === "away"
+                          ? "bg-red-500"
+                          : "bg-primary"
+                    }`}
+                  >
+                    {selectedParticipant.initials}
+                  </div>
+                  <div className="text-center">
+                    <h3 className="text-lg font-bold text-foreground">
+                      {selectedParticipant.name}
+                    </h3>
+                    <p className="text-sm text-muted-foreground capitalize">
+                      {selectedParticipant.status}
+                    </p>
+                    <p className="text-sm text-muted-foreground capitalize mt-2">
+                      {selectedParticipant.role}
+                    </p>
+                  </div>
+                </div>
+              </div>
+            ) : (
+              <ParticipantsPanel
+                participants={participants}
+                onParticipantSelect={setSelectedParticipant}
+              />
+            )}
+          </RoomSidePanel>
+        )}
+
+        {openPanel === "goals" && (
+          <RoomSidePanel title="Goals" onClose={() => setOpenPanel(null)}>
+            <GoalsPanel />
+          </RoomSidePanel>
+        )}
+
+        {openPanel === "rules" && (
+          <RoomSidePanel title="Rules" onClose={() => setOpenPanel(null)}>
+            <RulesPanel />
+          </RoomSidePanel>
+        )}
       </div>
 
       <RoomControls
@@ -123,9 +172,10 @@ const Room = () => {
         onGoalsToggle={() =>
           setOpenPanel(openPanel === "goals" ? null : "goals")
         }
-        onParticipantsToggle={() =>
-          setOpenPanel(openPanel === "participants" ? null : "participants")
-        }
+        onParticipantsToggle={() => {
+          console.log("Participants clicked");
+          setOpenPanel(openPanel === "participants" ? null : "participants");
+        }}
         onMicToggle={() => console.log("Mic")}
         onVideoToggle={() => console.log("Video")}
         onLeaveSession={() => {

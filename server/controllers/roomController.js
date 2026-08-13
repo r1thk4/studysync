@@ -1,5 +1,6 @@
 const Room = require("../models/Room");
 const RoomMember = require("../models/RoomMember");
+const { formatParticipant } = require("../utils/participantUtils")
 const crypto = require("crypto");
 const bcrypt = require("bcrypt");
 
@@ -87,11 +88,12 @@ const getRoomById = async (req, res) => {
 
     return res.status(200).json({
       room,
-      members: members.map(m => ({
-        userId: m.userId,
-        role: m.role,
-        joinedAt: m.joinedAt
-      }))
+      members: members.map((m) => 
+        formatParticipant({
+          user: m.userId,
+          role: m.role,
+        })
+      ),
     });
   } catch (error) {
     return res.status(500).json({ message: error.message });

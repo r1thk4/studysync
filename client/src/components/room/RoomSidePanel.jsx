@@ -1,7 +1,6 @@
 import { X, ChevronLeft } from "lucide-react";
 
 const RoomSidePanel = ({
-  isOpen = false,
   onClose,
   title = "Panel",
   children,
@@ -9,8 +8,6 @@ const RoomSidePanel = ({
   onBack = null,
   maxWidth = "w-96",
 }) => {
-  if (!isOpen) return null;
-
   return (
     <div className={`${maxWidth} h-full bg-card border-l border-border/50 flex flex-col overflow-hidden shadow-lg`}>
       

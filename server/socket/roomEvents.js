@@ -1,44 +1,69 @@
 const RoomMember = require("../models/RoomMember");
 const Message = require("../models/Message");
+const User = require("../models/User");
+const { formatParticipant } = require("../utils/participantUtils");
 
-const activeRooms = {}; // Track active participants
+const activeRooms = {};
 
 const setupRoomEvents = (io) => {
   io.on("connection", (socket) => {
-    // User joins a room
     socket.on("join-room", async (data) => {
       try {
-        const { roomId, userId, userName } = data;
+        const { roomId, userId } = data;
+
+        const user = await User.findById(userId).select("username Fname Lname");
+
+        if (!user) {
+          return;
+        }
+
+        const membership = await RoomMember.findOne({
+          roomId,
+          userId,
+        });
+
+        if (!membership) {
+          return;
+        }
+
         socket.join(roomId);
 
         if (!activeRooms[roomId]) {
           activeRooms[roomId] = [];
         }
 
-        // Add user to active participants
-        activeRooms[roomId].push({
-          userId,
-          userName,
-          socketId: socket.id,
-        });
+        const userExists = activeRooms[roomId].some((p) => p.userId === userId);
 
-        const userExists = activeRooms[roomId].some(p => p.userId === userId);
-
-        if(!userExists) {
+        if (!userExists) {
           activeRooms[roomId].push({
             userId,
-            userName,
             socketId: socket.id,
-          })
+          });
         }
+
+        const participants = await Promise.all(
+          activeRooms[roomId].map(async (participant) => {
+            const participantUser = await User.findById(
+              participant.userId,
+            ).select("username Fname Lname");
+
+            const participantMembership = await RoomMember.findOne({
+              roomId,
+              userId: participant.userId,
+            });
+
+            return formatParticipant({
+              user: participantUser,
+              role: participantMembership?.role || "member",
+            });
+          }),
+        );
 
         // Broadcast to all users in room
         io.to(roomId).emit("user-joined", {
           userId,
-          userName,
-          participants: activeRooms[roomId],
+          participants,
         });
-
       } catch (error) {
         console.error("Error in join-room:", error);
       }
@@ -87,7 +112,6 @@ const setupRoomEvents = (io) => {
           userName,
           participants: activeRooms[roomId] || [],
         });
-
       } catch (error) {
         console.error("Error in leave-room:", error);
       }

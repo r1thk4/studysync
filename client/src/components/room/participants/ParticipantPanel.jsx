@@ -1,4 +1,4 @@
-const ParticipantsPanel = ({ participants = [] }) => {
+const ParticipantsPanel = ({ participants = [], onParticipantSelect }) => {
   return (
     <div className="flex flex-col gap-2 p-4">
       {participants.length === 0 ? (
@@ -8,7 +8,8 @@ const ParticipantsPanel = ({ participants = [] }) => {
           {participants.map((participant) => (
             <div
               key={participant.id}
-              className="flex items-center gap-3 p-2 rounded-lg hover:bg-muted transition-colors"
+              onClick={() => onParticipantSelect && onParticipantSelect(participant)}
+              className="flex items-center gap-3 p-2 rounded-lg hover:bg-muted transition-colors cursor-pointer"
             >
               <div className={`w-10 h-10 rounded-full flex items-center justify-center font-semibold text-sm text-white ${
                 participant.status === "speaking"
